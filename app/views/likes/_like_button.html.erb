@@ -1,0 +1,211 @@
+<%= turbo_frame_tag "like_button_#{tweet.id}" do %>
+  <div class="like-button-container" data-controller="like-button">
+    <% if user_signed_in? %>
+      <% if current_user.liked?(tweet) %>
+        <% like = current_user.likes.find_by(tweet: tweet) %>
+        <%= button_to like_path(like),
+            method: :delete,
+            class: "like-button like-button--liked",
+            data: {
+              turbo_frame: "like_button_#{tweet.id}",
+              action: "click->like-button#burst"
+            } do %>
+          <span class="like-button__icon" data-like-button-target="icon">❤️</span>
+          <span class="like-button__count"><%= tweet.likes_count %></span>
+        <% end %>
+      <% else %>
+        <%= button_to likes_path(tweet_id: tweet.id),
+            class: "like-button like-button--unliked",
+            data: {
+              turbo_frame: "like_button_#{tweet.id}",
+              action: "click->like-button#burst"
+            } do %>
+          <span class="like-button__icon" data-like-button-target="icon">🤍</span>
+          <span class="like-button__count"><%= tweet.likes_count %></span>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= link_to new_user_session_path, class: "like-button like-button--unliked like-button--disabled" do %>
+        <span class="like-button__icon">🤍</span>
+        <span class="like-button__count"><%= tweet.likes_count %></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<style>
+/* ChirpFlow 2.0 Like Button */
+.like-button-container {
+  display: inline-block;
+}
+
+.like-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 3px solid #2D3047;
+  border-radius: 16px;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  text-decoration: none;
+  background: transparent;
+}
+
+/* Unliked State */
+.like-button--unliked {
+  background: transparent;
+  color: #2D3047;
+  box-shadow: 4px 4px 0px rgba(45, 48, 71, 0.6);
+}
+
+.like-button--unliked:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px rgba(45, 48, 71, 0.6);
+}
+
+.like-button--unliked:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px rgba(45, 48, 71, 0.6);
+}
+
+/* Liked State */
+.like-button--liked {
+  background: #FF6B6B;
+  color: white;
+  box-shadow: 6px 6px 0px rgba(45, 48, 71, 0.6);
+}
+
+.like-button--liked:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0px rgba(45, 48, 71, 0.6);
+  background: #FF5555;
+}
+
+.like-button--liked:active {
+  transform: translate(2px, 2px);
+  box-shadow: 4px 4px 0px rgba(45, 48, 71, 0.6);
+}
+
+/* Disabled State */
+.like-button--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.like-button--disabled:hover {
+  transform: none;
+  box-shadow: 4px 4px 0px rgba(45, 48, 71, 0.6);
+}
+
+/* Icon */
+.like-button__icon {
+  font-size: 20px;
+  line-height: 1;
+  display: inline-block;
+  transition: transform 0.1s ease;
+}
+
+/* Count */
+.like-button__count {
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  min-width: 20px;
+  text-align: left;
+}
+
+/* Heart Burst Animation */
+@keyframes heartBurst {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.like-button__icon--bursting {
+  animation: heartBurst 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Ripple Effect on Click */
+@keyframes ripple {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+.like-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 107, 107, 0.5);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+}
+
+.like-button--bursting::before {
+  animation: ripple 0.6s ease-out;
+}
+
+/* Mobile Optimization */
+@media (max-width: 640px) {
+  .like-button {
+    padding: 6px 12px;
+    font-size: 14px;
+    gap: 6px;
+  }
+
+  .like-button__icon {
+    font-size: 18px;
+  }
+
+  .like-button__count {
+    font-size: 14px;
+  }
+}
+
+/* Focus States for Accessibility */
+.like-button:focus-visible {
+  outline: 3px solid #FF6B6B;
+  outline-offset: 2px;
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .like-button,
+  .like-button__icon {
+    transition: none;
+  }
+
+  .like-button__icon--bursting {
+    animation: none;
+  }
+
+  .like-button--bursting::before {
+    animation: none;
+  }
+
+  .like-button:hover {
+    transform: none;
+  }
+}
+</style>

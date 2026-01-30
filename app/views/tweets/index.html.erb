@@ -1,0 +1,110 @@
+<%# ChirpFlow 2.0 Home / Timeline Page %>
+<% content_for :title, "Home - ChirpFlow" %>
+
+<div class="content-wrapper fade-in" style="max-width: 700px; margin: 0 auto;">
+  <%# Header %>
+  <div style="text-align: center; margin-bottom: 48px;">
+    <div style="font-size: 64px; margin-bottom: 12px;">🐦</div>
+    <h1 style="font-family: var(--font-display); font-size: 36px; margin-bottom: 8px; background: linear-gradient(135deg, var(--coral), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+      Your Chirps
+    </h1>
+    <p style="color: var(--text-secondary); font-size: 16px;">
+      Share your voice with the flock
+    </p>
+  </div>
+
+  <% if user_signed_in? %>
+    <%# Tweet Composer %>
+    <div class="card composer-card bounce-in" style="margin-bottom: 32px;">
+      <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+        <div class="sidebar-logo" style="width: 50px; height: 50px; font-size: 24px;">
+          <%= current_user.username.first.upcase %>
+        </div>
+        <div style="font-family: var(--font-display); font-size: 20px; font-weight: 700;">
+          What's chirping?
+        </div>
+      </div>
+
+      <%= form_with model: @tweet, url: tweets_path, local: true, data: { controller: "character-counter" } do |f| %>
+        <div style="margin-bottom: 16px;">
+          <%= f.text_area :content,
+              class: "form-textarea",
+              placeholder: "Share your thoughts with the flock...",
+              maxlength: 280,
+              style: "min-height: 120px;",
+              data: { character_counter_target: "input", action: "input->character-counter#updateCount" } %>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div class="character-counter" style="display: flex; align-items: center; gap: 12px;">
+            <span class="char-count" data-character-counter-target="counter" style="font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--green); min-width: 60px; text-align: right;">280</span>
+            <div style="width: 50px; height: 50px;">
+              <svg width="50" height="50" style="transform: rotate(-90deg);">
+                <circle cx="25" cy="25" r="20" fill="none" stroke="var(--bg-primary)" stroke-width="4"></circle>
+                <circle
+                  class="char-circle-progress"
+                  data-character-counter-target="circle"
+                  cx="25"
+                  cy="25"
+                  r="20"
+                  fill="none"
+                  stroke="var(--green)"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  stroke-dasharray="125.66"
+                  stroke-dashoffset="0"
+                  style="transition: stroke-dashoffset 0.3s ease, stroke 0.3s ease;"
+                ></circle>
+              </svg>
+            </div>
+          </div>
+          <%= f.submit "CHIRP", class: "btn btn-primary", disabled: true, data: { character_counter_target: "submit" } %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <%# Guest Prompt %>
+    <div class="card bounce-in" style="text-align: center; padding: 40px; margin-bottom: 32px;">
+      <div style="font-size: 48px; margin-bottom: 16px;">🐦</div>
+      <h2 style="font-family: var(--font-display); font-size: 24px; margin-bottom: 12px; color: var(--text-primary);">
+        Join the Flock
+      </h2>
+      <p style="margin-bottom: 20px; color: var(--text-secondary);">
+        <%= link_to "Sign in", new_user_session_path, style: "color: var(--coral); font-weight: 700; text-decoration: none;" %> or
+        <%= link_to "sign up", new_user_registration_path, style: "color: var(--coral); font-weight: 700; text-decoration: none;" %> to start chirping.
+      </p>
+    </div>
+  <% end %>
+
+  <%# Timeline Header %>
+  <div style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+    <div style="width: 32px; height: 4px; background: linear-gradient(90deg, var(--coral), var(--purple)); border-radius: 2px;"></div>
+    <h2 style="font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--text-primary);">
+      Timeline
+    </h2>
+  </div>
+
+  <%# Tweet List %>
+  <div id="tweetList" style="display: flex; flex-direction: column; gap: 16px;">
+    <% if @tweets.any? %>
+      <%= render @tweets %>
+    <% else %>
+      <div class="card" style="text-align: center; padding: 60px 20px;">
+        <div style="font-size: 64px; margin-bottom: 16px; filter: grayscale(0.3);">🌱</div>
+        <h3 style="font-family: var(--font-display); font-size: 24px; margin-bottom: 8px; color: var(--text-primary);">
+          No chirps yet!
+        </h3>
+        <p style="color: var(--text-secondary);">
+          Be the first to share something amazing.
+        </p>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Pagination %>
+  <% if @tweets.any? %>
+    <div style="margin-top: 32px; text-align: center;">
+      <%= paginate @tweets %>
+    </div>
+  <% end %>
+</div>

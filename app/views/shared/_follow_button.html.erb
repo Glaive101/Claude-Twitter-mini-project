@@ -1,0 +1,102 @@
+<%# ChirpFlow 2.0 Follow Button Component %>
+<%# Usage: <%= render 'shared/follow_button', user: user, following: current_user.following?(user) %>
+
+<%= turbo_frame_tag "follow_button_#{user.id}" do %>
+  <% if following %>
+    <%= button_to relationship_path(current_user.active_relationships.find_by(followed_id: user.id)),
+        method: :delete,
+        data: { turbo_frame: "follow_button_#{user.id}" },
+        class: "follow-button following",
+        style: "
+          font-family: var(--font-body);
+          font-weight: 700;
+          font-size: 14px;
+          letter-spacing: 0.5px;
+          padding: 12px 24px;
+          border-radius: 12px;
+          border: 3px solid var(--teal);
+          cursor: pointer;
+          transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+          text-transform: uppercase;
+          background: transparent;
+          color: var(--teal);
+          box-shadow: 6px 6px 0px rgba(45, 48, 71, 0.6);
+          outline: none;
+        ",
+        onmouseover: "
+          this.style.background = 'var(--purple)';
+          this.style.color = 'white';
+          this.style.borderColor = 'var(--text-primary)';
+          this.querySelector('span').textContent = 'UNFOLLOW';
+        ",
+        onmouseout: "
+          this.style.background = 'transparent';
+          this.style.color = 'var(--teal)';
+          this.style.borderColor = 'var(--teal)';
+          this.querySelector('span').textContent = 'FOLLOWING';
+        ",
+        onmousedown: "this.style.transform = 'scale(0.95)'; this.style.boxShadow = '4px 4px 0px rgba(45, 48, 71, 0.6)';",
+        onmouseup: "this.style.transform = ''; this.style.boxShadow = '6px 6px 0px rgba(45, 48, 71, 0.6)';" do %>
+      <span>FOLLOWING</span>
+    <% end %>
+  <% else %>
+    <%= button_to relationships_path(followed_id: user.id),
+        method: :post,
+        data: { turbo_frame: "follow_button_#{user.id}" },
+        class: "follow-button not-following",
+        style: "
+          font-family: var(--font-body);
+          font-weight: 700;
+          font-size: 14px;
+          letter-spacing: 0.5px;
+          padding: 12px 24px;
+          border-radius: 12px;
+          border: 3px solid var(--text-primary);
+          cursor: pointer;
+          transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+          text-transform: uppercase;
+          background: var(--teal);
+          color: white;
+          box-shadow: 6px 6px 0px rgba(45, 48, 71, 0.6);
+          outline: none;
+        ",
+        onmouseover: "
+          this.style.transform = 'translate(-2px, -2px)';
+          this.style.boxShadow = '8px 8px 0px rgba(45, 48, 71, 0.8)';
+        ",
+        onmouseout: "
+          this.style.transform = '';
+          this.style.boxShadow = '6px 6px 0px rgba(45, 48, 71, 0.6)';
+        ",
+        onmousedown: "this.style.transform = 'scale(0.95)'; this.style.boxShadow = '4px 4px 0px rgba(45, 48, 71, 0.6)';",
+        onmouseup: "this.style.transform = 'translate(-2px, -2px)'; this.style.boxShadow = '8px 8px 0px rgba(45, 48, 71, 0.8)';" do %>
+      <span>FOLLOW</span>
+    <% end %>
+  <% end %>
+<% end %>
+
+<style>
+  .follow-button {
+    animation: none;
+  }
+
+  .follow-button:active {
+    animation: bounce-click 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes bounce-click {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.92); }
+    100% { transform: scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .follow-button {
+      transition: none;
+      animation: none;
+    }
+    .follow-button:hover {
+      transform: none !important;
+    }
+  }
+</style>

@@ -1,0 +1,129 @@
+<%# ChirpFlow 2.0 User Profile Page %>
+<% content_for :title, "#{@user.username} - Profile - ChirpFlow" %>
+
+<div class="content-wrapper fade-in" style="max-width: 900px; margin: 0 auto;">
+  <%# Profile Header Card %>
+  <div class="card" style="padding: 0; margin-bottom: 24px; overflow: hidden;">
+    <%# Decorative Header Background %>
+    <div style="background: linear-gradient(135deg, var(--purple), var(--teal)); padding: 80px 48px 40px; position: relative; overflow: hidden;">
+      <%# Decorative circles %>
+      <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent); border-radius: 50%;"></div>
+      <div style="position: absolute; bottom: -30px; left: -30px; width: 150px; height: 150px; background: radial-gradient(circle, var(--coral), transparent); opacity: 0.3; border-radius: 50%;"></div>
+
+      <%# Avatar and Username %>
+      <div style="position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 24px;">
+        <div class="sidebar-logo" style="width: 140px; height: 140px; font-size: 64px; background: linear-gradient(135deg, var(--coral), #ff8787); border: 6px solid rgba(255, 255, 255, 0.3); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);">
+          <%= @user.username[0].upcase %>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <h1 style="font-family: var(--font-display); font-size: 42px; font-weight: 900; color: white; margin: 0; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);">
+            <%= @user.username %>
+          </h1>
+          <p style="font-size: 18px; color: rgba(255, 255, 255, 0.8); font-weight: 500; margin: 4px 0 0 0;">
+            @<%= @user.username %>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <%# Profile Body %>
+    <div style="padding: 40px 48px;">
+      <%# Stats Section %>
+      <div style="display: flex; gap: 16px; margin-bottom: 32px; padding-bottom: 24px; border-bottom: var(--border-thick) solid var(--border-color); flex-wrap: wrap;">
+        <div class="stat-card">
+          <span style="font-size: 24px;">📝</span>
+          <div>
+            <div class="stat-label">Tweets</div>
+            <div class="stat-value"><%= @user.tweets.count %></div>
+          </div>
+        </div>
+        <%= link_to followers_user_path(@user), class: "stat-card", style: "text-decoration: none; color: inherit; cursor: pointer; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);", onmouseover: "this.style.transform='translate(-2px, -2px)'; this.style.boxShadow='var(--shadow-brutal)'", onmouseout: "this.style.transform=''; this.style.boxShadow='var(--shadow-card)'" do %>
+          <span style="font-size: 24px;">👥</span>
+          <div>
+            <div class="stat-label">Followers</div>
+            <div class="stat-value" id="followers-count"><%= @user.followers.count %></div>
+          </div>
+        <% end %>
+        <%= link_to following_user_path(@user), class: "stat-card", style: "text-decoration: none; color: inherit; cursor: pointer; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);", onmouseover: "this.style.transform='translate(-2px, -2px)'; this.style.boxShadow='var(--shadow-brutal)'", onmouseout: "this.style.transform=''; this.style.boxShadow='var(--shadow-card)'" do %>
+          <span style="font-size: 24px;">🌟</span>
+          <div>
+            <div class="stat-label">Following</div>
+            <div class="stat-value" id="following-count"><%= @user.following.count %></div>
+          </div>
+        <% end %>
+      </div>
+
+      <%# Profile Information %>
+      <% if @user.bio.present? %>
+        <div style="margin-bottom: 24px;">
+          <div class="info-label">
+            <span>💭</span>
+            Bio
+          </div>
+          <div class="info-content" style="font-style: italic; font-size: 17px; line-height: 1.7;">
+            <%= @user.bio %>
+          </div>
+        </div>
+      <% end %>
+
+      <% if @user.location.present? %>
+        <div style="margin-bottom: 24px;">
+          <div class="info-label">
+            <span>📍</span>
+            Location
+          </div>
+          <div class="info-content">
+            <%= @user.location %>
+          </div>
+        </div>
+      <% end %>
+
+      <% if @user.website.present? %>
+        <div style="margin-bottom: 24px;">
+          <div class="info-label">
+            <span>🔗</span>
+            Website
+          </div>
+          <div class="info-content">
+            <%= link_to @user.website, @user.website, target: "_blank", rel: "noopener noreferrer", style: "color: var(--teal); text-decoration: none; font-weight: 600; transition: color 0.2s ease;" %>
+          </div>
+        </div>
+      <% end %>
+
+      <% if @user.bio.blank? && @user.location.blank? && @user.website.blank? %>
+        <div style="color: var(--text-secondary); font-style: italic; padding: 24px; background: var(--bg-primary); border-radius: var(--radius-medium); text-align: center; border: 3px dashed var(--border-color);">
+          This user hasn't added any profile information yet.
+        </div>
+      <% end %>
+
+      <%# Action Buttons %>
+      <div style="margin-top: 32px;">
+        <% if user_signed_in? && current_user == @user %>
+          <%# Edit Profile Button (only show if viewing own profile) %>
+          <%= link_to settings_path, class: "btn btn-primary" do %>
+            <span>✏️</span>
+            <span>EDIT PROFILE</span>
+          <% end %>
+        <% elsif user_signed_in? %>
+          <%# Follow Button (only show if viewing someone else's profile) %>
+          <%= render 'shared/follow_button', user: @user, following: current_user.following?(@user) %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%# Future: Tweets will be displayed here %>
+  <div class="card" style="padding: 40px; text-align: center;">
+    <div style="font-size: 48px; margin-bottom: 16px;">🐦</div>
+    <h2 style="font-family: var(--font-display); font-size: 24px; margin-bottom: 8px; color: var(--text-primary);">
+      No chirps yet
+    </h2>
+    <p style="color: var(--text-secondary);">
+      <% if user_signed_in? && current_user == @user %>
+        Start sharing your thoughts with the flock!
+      <% else %>
+        @<%= @user.username %> hasn't posted anything yet.
+      <% end %>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<%# ChirpFlow 2.0 Signup Page %>
+<% content_for :title, "Sign Up - ChirpFlow" %>
+
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #D9E5FF, #C2D4FF);">
+  <div class="card bounce-in" style="max-width: 520px; width: 100%;">
+    <%# Logo %>
+    <div style="text-align: center; margin-bottom: 32px;">
+      <div class="sidebar-logo" style="margin: 0 auto 16px; width: 80px; height: 80px;">
+        🐦
+      </div>
+      <h1 style="font-family: var(--font-display); font-size: 36px; margin-bottom: 8px; color: var(--text-primary);">
+        Join ChirpFlow
+      </h1>
+      <p style="color: var(--text-secondary); font-size: 16px;">
+        Start chirping with the flock today
+      </p>
+    </div>
+
+    <%# Error Messages %>
+    <% if resource.errors.any? %>
+      <div class="card" style="background-color: var(--coral); color: white; margin-bottom: 24px; padding: 16px;">
+        <p style="margin: 0 0 8px 0; font-weight: 700; font-size: 14px;">
+          <%= pluralize(resource.errors.count, "error") %> prevented signup:
+        </p>
+        <ul style="margin: 0; padding-left: 20px; font-size: 14px;">
+          <% resource.errors.full_messages.each do |message| %>
+            <li style="margin-bottom: 4px;"><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%# Signup Form %>
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+      <div style="margin-bottom: 20px;">
+        <%= f.label :email, "Email Address", class: "form-label" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "your@email.com", class: "form-input" %>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <%= f.label :username, "Username", class: "form-label" %>
+        <%= f.text_field :username, autocomplete: "username", placeholder: "Choose your handle", class: "form-input" %>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <%= f.label :password, class: "form-label" do %>
+          Password
+          <% if @minimum_password_length %>
+            <span style="font-size: 13px; font-weight: 400; color: var(--text-secondary);">
+              (<%= @minimum_password_length %> characters minimum)
+            </span>
+          <% end %>
+        <% end %>
+        <%= f.password_field :password, autocomplete: "new-password", placeholder: "Create a strong password", class: "form-input" %>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <%= f.label :password_confirmation, "Confirm Password", class: "form-label" %>
+        <%= f.password_field :password_confirmation, autocomplete: "new-password", placeholder: "Type password again", class: "form-input" %>
+      </div>
+
+      <%= f.submit "CREATE ACCOUNT", class: "btn btn-primary", style: "width: 100%;" %>
+    <% end %>
+
+    <%# Footer %>
+    <div style="text-align: center; margin-top: 32px; padding-top: 24px; border-top: 3px solid var(--border-color);">
+      <p style="color: var(--text-secondary); margin-bottom: 12px;">
+        Already have an account?
+      </p>
+      <%= link_to "LOG IN", new_session_path(resource_name), class: "btn btn-secondary", style: "width: 100%;" %>
+    </div>
+  </div>
+</div>

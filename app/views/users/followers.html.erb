@@ -1,0 +1,43 @@
+<%# ChirpFlow 2.0 Followers Page %>
+<% content_for :title, "#{@user.username}'s Followers - ChirpFlow" %>
+
+<div class="content-wrapper fade-in" style="max-width: 700px; margin: 0 auto;">
+  <%# Page Header %>
+  <div class="card" style="padding: 32px 40px; margin-bottom: 24px;">
+    <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 8px;">
+      <%= link_to user_path(@user), style: "text-decoration: none; color: var(--text-primary); transition: transform 0.2s ease;", onmouseover: "this.style.transform='translateX(-4px)'", onmouseout: "this.style.transform='translateX(0)'" do %>
+        <span style="font-size: 24px;">←</span>
+      <% end %>
+      <h1 style="font-family: var(--font-display); font-size: 32px; margin: 0; color: var(--text-primary);">
+        Followers
+      </h1>
+    </div>
+    <p style="color: var(--text-secondary); margin: 0; padding-left: 56px;">
+      People following @<%= @user.username %>
+    </p>
+  </div>
+
+  <%# Followers List %>
+  <% if @followers.any? %>
+    <div id="followers-list" style="display: flex; flex-direction: column; gap: 16px;">
+      <% @followers.each do |follower| %>
+        <%= render 'users/user_card', user: follower, show_follow_button: true %>
+      <% end %>
+    </div>
+  <% else %>
+    <%# Empty State %>
+    <div class="card" style="padding: 60px 40px; text-align: center;">
+      <div style="font-size: 64px; margin-bottom: 16px;">👥</div>
+      <h2 style="font-family: var(--font-display); font-size: 24px; margin-bottom: 12px; color: var(--text-primary);">
+        No followers yet
+      </h2>
+      <p style="color: var(--text-secondary); max-width: 400px; margin: 0 auto;">
+        <% if user_signed_in? && current_user == @user %>
+          When people follow you, they'll appear here.
+        <% else %>
+          @<%= @user.username %> doesn't have any followers yet.
+        <% end %>
+      </p>
+    </div>
+  <% end %>
+</div>

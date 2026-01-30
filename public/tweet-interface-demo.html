@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tweet Interface - Neon Garden Design</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --coral: #FF6B6B;
+            --magenta: #E91E63;
+            --purple: #9C27B0;
+            --orange: #FF9F43;
+            --teal: #00D9C0;
+            --blue: #4ECDC4;
+            --dark: #1A1A2E;
+            --darker: #16213E;
+            --light: #F8F9FA;
+            --gray: #6C757D;
+            --gray-light: #E9ECEF;
+
+            --gradient-primary: linear-gradient(135deg, var(--coral) 0%, var(--magenta) 100%);
+            --gradient-secondary: linear-gradient(135deg, var(--orange) 0%, var(--coral) 100%);
+            --gradient-accent: linear-gradient(135deg, var(--teal) 0%, var(--blue) 100%);
+            --gradient-bg: linear-gradient(180deg, #FFF5F7 0%, #FFF9FA 100%);
+
+            --shadow-sm: 0 2px 8px rgba(233, 30, 99, 0.08);
+            --shadow-md: 0 4px 16px rgba(233, 30, 99, 0.12);
+            --shadow-lg: 0 8px 32px rgba(233, 30, 99, 0.16);
+            --shadow-xl: 0 12px 48px rgba(233, 30, 99, 0.20);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gradient-bg);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        /* Tweet Composer */
+        .composer {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            border: 2px solid rgba(233, 30, 99, 0.08);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .composer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .composer:focus-within {
+            box-shadow: var(--shadow-xl);
+            border-color: rgba(233, 30, 99, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .composer:focus-within::before {
+            opacity: 1;
+        }
+
+        .composer-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fraunces', serif;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: white;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 100%);
+        }
+
+        .composer-title {
+            font-family: 'Fraunces', serif;
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .tweet-input {
+            width: 100%;
+            min-height: 120px;
+            border: none;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1.125rem;
+            color: var(--dark);
+            resize: none;
+            outline: none;
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+            background: transparent;
+        }
+
+        .tweet-input::placeholder {
+            color: var(--gray);
+            opacity: 0.6;
+        }
+
+        .composer-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 2px solid var(--gray-light);
+        }
+
+        .character-counter {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .counter-circle {
+            width: 48px;
+            height: 48px;
+            position: relative;
+        }
+
+        .counter-bg, .counter-progress {
+            fill: none;
+            stroke-width: 3;
+        }
+
+        .counter-bg {
+            stroke: var(--gray-light);
+        }
+
+        .counter-progress {
+            stroke: var(--coral);
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke 0.3s ease;
+        }
+
+        .counter-progress.warning {
+            stroke: var(--orange);
+        }
+
+        .counter-progress.danger {
+            stroke: var(--magenta);
+        }
+
+        .counter-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--gray);
+            transition: color 0.3s ease;
+        }
+
+        .counter-text.warning {
+            color: var(--orange);
+        }
+
+        .counter-text.danger {
+            color: var(--magenta);
+            font-size: 0.875rem;
+        }
+
+        .btn-tweet {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 0.875rem 2.5rem;
+            border-radius: 9999px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-tweet::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-tweet:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-tweet:hover::before {
+            opacity: 1;
+        }
+
+        .btn-tweet:active {
+            transform: translateY(0);
+        }
+
+        .btn-tweet:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Tweet Cards */
+        .tweet-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 2px solid rgba(233, 30, 99, 0.06);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tweet-card:nth-child(2) { animation-delay: 0.1s; }
+        .tweet-card:nth-child(3) { animation-delay: 0.2s; }
+        .tweet-card:nth-child(4) { animation-delay: 0.3s; }
+
+        .tweet-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-accent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .tweet-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+            border-color: rgba(233, 30, 99, 0.12);
+        }
+
+        .tweet-card:hover::before {
+            opacity: 1;
+        }
+
+        .tweet-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .tweet-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--gradient-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fraunces', serif;
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tweet-avatar::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 100%);
+        }
+
+        .tweet-avatar.variant-2 {
+            background: var(--gradient-accent);
+        }
+
+        .tweet-avatar.variant-3 {
+            background: linear-gradient(135deg, var(--purple) 0%, var(--magenta) 100%);
+        }
+
+        .tweet-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tweet-user {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .tweet-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+
+        .tweet-username {
+            color: var(--gray);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .tweet-time {
+            color: var(--gray);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .tweet-time::before {
+            content: '•';
+            font-weight: 700;
+        }
+
+        .tweet-content {
+            font-size: 1.063rem;
+            line-height: 1.7;
+            color: var(--dark);
+            margin-bottom: 1.25rem;
+            word-wrap: break-word;
+        }
+
+        .tweet-content .hashtag {
+            color: var(--coral);
+            font-weight: 600;
+            text-decoration: none;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .tweet-content .hashtag:hover {
+            color: var(--magenta);
+        }
+
+        .tweet-content .mention {
+            color: var(--teal);
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .tweet-content .mention:hover {
+            color: var(--blue);
+        }
+
+        .tweet-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-top: 0.75rem;
+            border-top: 2px solid var(--gray-light);
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1rem;
+            border-radius: 9999px;
+            border: none;
+            background: transparent;
+            color: var(--gray);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .action-btn:hover {
+            background: rgba(233, 30, 99, 0.08);
+            color: var(--coral);
+            transform: translateY(-2px);
+        }
+
+        .action-btn.liked {
+            color: var(--magenta);
+        }
+
+        .action-btn.liked:hover {
+            background: rgba(233, 30, 99, 0.12);
+        }
+
+        .action-icon {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .action-btn:hover .action-icon {
+            transform: scale(1.2);
+        }
+
+        .action-btn.liked .action-icon {
+            animation: heartBeat 0.6s ease;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.3); }
+            50% { transform: scale(1.1); }
+        }
+
+        .btn-delete {
+            margin-left: auto;
+            color: var(--gray);
+            padding: 0.625rem 1rem;
+        }
+
+        .btn-delete:hover {
+            background: rgba(233, 30, 99, 0.08);
+            color: var(--magenta);
+        }
+
+        /* Timeline Header */
+        .timeline-header {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 2px solid rgba(233, 30, 99, 0.08);
+        }
+
+        .timeline-title {
+            font-family: 'Fraunces', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-subtitle {
+            color: var(--gray);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem 0.75rem;
+            }
+
+            .composer, .tweet-card {
+                padding: 1.25rem;
+                border-radius: 20px;
+            }
+
+            .timeline-header {
+                padding: 1.25rem 1.5rem;
+            }
+
+            .timeline-title {
+                font-size: 1.5rem;
+            }
+
+            .tweet-input {
+                font-size: 1rem;
+            }
+
+            .btn-tweet {
+                padding: 0.75rem 2rem;
+                font-size: 0.938rem;
+            }
+
+            .tweet-actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Timeline Header -->
+        <div class="timeline-header">
+            <h1 class="timeline-title">Your Feed</h1>
+            <p class="timeline-subtitle">See what's happening in your world</p>
+        </div>
+
+        <!-- Tweet Composer -->
+        <div class="composer">
+            <div class="composer-header">
+                <div class="avatar">JD</div>
+                <div class="composer-title">What's on your mind?</div>
+            </div>
+            <textarea
+                class="tweet-input"
+                placeholder="Share something amazing..."
+                id="tweetInput"
+                maxlength="280"
+            ></textarea>
+            <div class="composer-footer">
+                <div class="character-counter">
+                    <div class="counter-circle">
+                        <svg width="48" height="48" viewBox="0 0 48 48">
+                            <circle class="counter-bg" cx="24" cy="24" r="20"></circle>
+                            <circle class="counter-progress" cx="24" cy="24" r="20" id="progressCircle"></circle>
+                        </svg>
+                        <div class="counter-text" id="counterText">280</div>
+                    </div>
+                </div>
+                <button class="btn-tweet" id="tweetBtn" disabled>Post Tweet</button>
+            </div>
+        </div>
+
+        <!-- Tweet Cards -->
+        <div class="tweet-card">
+            <div class="tweet-header">
+                <div class="tweet-avatar">SA</div>
+                <div class="tweet-info">
+                    <div class="tweet-user">
+                        <span class="tweet-name">Sarah Anderson</span>
+                        <span class="tweet-username">@sarahcodes</span>
+                        <span class="tweet-time">2h</span>
+                    </div>
+                </div>
+            </div>
+            <div class="tweet-content">
+                Just shipped the new feature! 🚀 The team did an amazing job bringing this vision to life.
+                Can't wait to see what you all think. <a href="#" class="hashtag">#webdev</a> <a href="#" class="hashtag">#launch</a>
+            </div>
+            <div class="tweet-actions">
+                <button class="action-btn" onclick="toggleLike(this)">
+                    <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <span class="like-count">24</span>
+                </button>
+                <button class="action-btn btn-delete">
+                    <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    Delete
+                </button>
+            </div>
+        </div>
+
+        <div class="tweet-card">
+            <div class="tweet-header">
+                <div class="tweet-avatar variant-2">MK</div>
+                <div class="tweet-info">
+                    <div class="tweet-user">
+                        <span class="tweet-name">Mike Chen</span>
+                        <span class="tweet-username">@mikechen</span>
+                        <span class="tweet-time">5h</span>
+                    </div>
+                </div>
+            </div>
+            <div class="tweet-content">
+                Hot take: The best code is the code you don't write. Sometimes the simplest solution is the right one.
+                Thanks <a href="#" class="mention">@sarahcodes</a> for the inspiration! <a href="#" class="hashtag">#programming</a>
+            </div>
+            <div class="tweet-actions">
+                <button class="action-btn liked" onclick="toggleLike(this)">
+                    <svg class="action-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <span class="like-count">142</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="tweet-card">
+            <div class="tweet-header">
+                <div class="tweet-avatar variant-3">LR</div>
+                <div class="tweet-info">
+                    <div class="tweet-user">
+                        <span class="tweet-name">Luna Rodriguez</span>
+                        <span class="tweet-username">@lunacodes</span>
+                        <span class="tweet-time">8h</span>
+                    </div>
+                </div>
+            </div>
+            <div class="tweet-content">
+                Starting a new project today! Anyone have recommendations for state management libraries?
+                Looking for something lightweight but powerful. <a href="#" class="hashtag">#javascript</a> <a href="#" class="hashtag">#help</a>
+            </div>
+            <div class="tweet-actions">
+                <button class="action-btn" onclick="toggleLike(this)">
+                    <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <span class="like-count">67</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tweetInput = document.getElementById('tweetInput');
+        const tweetBtn = document.getElementById('tweetBtn');
+        const counterText = document.getElementById('counterText');
+        const progressCircle = document.getElementById('progressCircle');
+        const maxLength = 280;
+        const circumference = 2 * Math.PI * 20;
+
+        progressCircle.style.strokeDasharray = circumference;
+        progressCircle.style.strokeDashoffset = 0;
+
+        tweetInput.addEventListener('input', function() {
+            const length = this.value.length;
+            const remaining = maxLength - length;
+
+            counterText.textContent = remaining;
+
+            // Update progress circle
+            const progress = (length / maxLength) * circumference;
+            progressCircle.style.strokeDashoffset = circumference - progress;
+
+            // Update colors based on remaining characters
+            counterText.className = 'counter-text';
+            progressCircle.className = 'counter-progress';
+
+            if (remaining < 0) {
+                counterText.classList.add('danger');
+                progressCircle.classList.add('danger');
+                tweetBtn.disabled = true;
+            } else if (remaining < 20) {
+                counterText.classList.add('warning');
+                progressCircle.classList.add('warning');
+                tweetBtn.disabled = false;
+            } else if (length === 0) {
+                tweetBtn.disabled = true;
+            } else {
+                tweetBtn.disabled = false;
+            }
+        });
+
+        tweetBtn.addEventListener('click', function() {
+            if (tweetInput.value.trim()) {
+                // Simulate posting tweet
+                const tweetContent = tweetInput.value;
+                console.log('Posting tweet:', tweetContent);
+
+                // Add animation
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                    tweetInput.value = '';
+                    counterText.textContent = '280';
+                    progressCircle.style.strokeDashoffset = 0;
+                    progressCircle.className = 'counter-progress';
+                    counterText.className = 'counter-text';
+                    this.disabled = true;
+
+                    // Show success feedback
+                    this.textContent = 'Posted! ✨';
+                    setTimeout(() => {
+                        this.textContent = 'Post Tweet';
+                    }, 2000);
+                }, 150);
+            }
+        });
+
+        function toggleLike(button) {
+            const likeCount = button.querySelector('.like-count');
+            const currentCount = parseInt(likeCount.textContent);
+
+            if (button.classList.contains('liked')) {
+                button.classList.remove('liked');
+                likeCount.textContent = currentCount - 1;
+                button.querySelector('.action-icon').setAttribute('fill', 'none');
+            } else {
+                button.classList.add('liked');
+                likeCount.textContent = currentCount + 1;
+                button.querySelector('.action-icon').setAttribute('fill', 'currentColor');
+            }
+        }
+    </script>
+</body>
+</html>

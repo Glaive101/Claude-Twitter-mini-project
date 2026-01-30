@@ -1,0 +1,12 @@
+<%# ChirpFlow 2.0 Flash Messages %>
+<% if notice %>
+  <div class="card" style="background: linear-gradient(135deg, var(--green), var(--sage)); color: white; margin-bottom: 24px;">
+    <p style="margin: 0; font-weight: 600;"><%= notice %></p>
+  </div>
+<% end %>
+
+<% if alert %>
+  <div class="card" style="background: linear-gradient(135deg, var(--coral), var(--purple)); color: white; margin-bottom: 24px;">
+    <p style="margin: 0; font-weight: 600;"><%= alert %></p>
+  </div>
+<% end %>

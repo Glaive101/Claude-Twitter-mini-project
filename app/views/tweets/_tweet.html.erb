@@ -1,0 +1,94 @@
+<%# ChirpFlow 2.0 Tweet Card %>
+<div class="tweet-card bounce-in">
+  <%# Tweet Header %>
+  <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+    <div class="sidebar-logo tweet-avatar tweet-avatar-<%= tweet.id % 4 + 1 %>" style="width: 45px; height: 45px; font-size: 18px;">
+      <%= tweet.user.username.first.upcase %>
+    </div>
+    <div style="flex: 1;">
+      <div style="font-weight: 700; font-size: 16px; color: var(--text-primary); margin-bottom: 2px;">
+        <%= link_to tweet.user.username, user_path(tweet.user.username), style: "text-decoration: none; color: var(--text-primary); transition: color 0.2s ease;" %>
+      </div>
+      <div style="color: var(--text-secondary); font-size: 14px;">
+        @<%= tweet.user.username %> · <span><%= time_ago_in_words(tweet.created_at) %> ago</span>
+      </div>
+    </div>
+  </div>
+
+  <%# Tweet Content %>
+  <div style="margin-bottom: 16px; font-size: 16px; line-height: 1.6; color: var(--text-primary);">
+    <%= linkify(tweet.content) %>
+  </div>
+
+  <%# Tweet Actions %>
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 3px solid var(--border-color);">
+    <%# Like Button - Always visible %>
+    <div>
+      <%= render 'likes/like_button', tweet: tweet %>
+    </div>
+
+    <%# Delete Button - Only for tweet owner %>
+    <% if user_signed_in? && tweet.user == current_user %>
+      <%= button_to tweet_path(tweet), method: :delete, data: { turbo_confirm: "Are you sure you want to delete this chirp?" }, class: "btn-delete", style: "background: transparent; border: 3px solid var(--purple); color: var(--purple); padding: 8px 16px; border-radius: var(--radius-small); font-weight: 700; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s var(--bounce-easing); box-shadow: var(--shadow-small);" do %>
+        <span>🗑</span>
+        <span>Delete</span>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<style>
+  .tweet-avatar-1 { background: linear-gradient(135deg, var(--coral), var(--yellow)) !important; }
+  .tweet-avatar-2 { background: linear-gradient(135deg, var(--green), var(--purple)) !important; }
+  .tweet-avatar-3 { background: linear-gradient(135deg, var(--purple), var(--coral)) !important; }
+  .tweet-avatar-4 { background: linear-gradient(135deg, var(--yellow), var(--green)) !important; }
+
+  .btn-delete:hover {
+    background: var(--purple) !important;
+    color: white !important;
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-card) !important;
+  }
+
+  .btn-delete:active {
+    transform: translate(0, 0);
+    box-shadow: var(--shadow-small) !important;
+  }
+
+  /* Hashtag and Mention Links - ChirpFlow 2.0 */
+  .hashtag-link, .mention-link {
+    text-decoration: none;
+    padding: 2px 8px;
+    border-radius: var(--radius-small);
+    font-weight: 700;
+    display: inline-block;
+    transition: all 0.2s var(--bounce-easing);
+    border-bottom: 3px solid;
+  }
+
+  .hashtag-link {
+    color: #6A4C93;
+    background: rgba(106, 76, 147, 0.1);
+    border-color: #6A4C93;
+  }
+
+  .hashtag-link:hover {
+    background: #6A4C93;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-small);
+  }
+
+  .mention-link {
+    color: #0d7377;
+    background: rgba(13, 115, 119, 0.1);
+    border-color: #0d7377;
+  }
+
+  .mention-link:hover {
+    background: #0d7377;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-small);
+  }
+</style>

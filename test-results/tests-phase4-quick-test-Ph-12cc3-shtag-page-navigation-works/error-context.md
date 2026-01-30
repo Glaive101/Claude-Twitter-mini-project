@@ -1,0 +1,62 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - button "Copy as text" [ref=e3]
+    - heading "NameError in TweetsController#create" [level=1] [ref=e4]
+  - main [ref=e5]:
+    - generic [ref=e7]: uninitialized constant Tweet::TweetParserService
+    - text: Did you mean?
+    - list [ref=e8]:
+      - listitem [ref=e9]: TweetsHelper
+    - generic [ref=e10]:
+      - generic [ref=e11]:
+        - text: Extracted source (around line
+        - strong [ref=e12]: "#21"
+        - text: "):"
+      - table [ref=e14]:
+        - rowgroup [ref=e15]:
+          - row "19 20 21 22 23 def parse_content TweetParserService .new(self).parse end end" [ref=e16]:
+            - cell "19 20 21 22 23" [ref=e17]:
+              - generic [ref=e18]: 19 20 21 22 23
+            - cell "def parse_content TweetParserService .new(self).parse end end" [ref=e19]:
+              - generic [ref=e20]:
+                - generic [ref=e22]: def parse_content
+                - generic [ref=e23]:
+                  - generic [ref=e24]: TweetParserService
+                  - text: .new(self).parse
+                - generic [ref=e25]: end
+                - generic [ref=e26]: end
+    - paragraph [ref=e27]:
+      - code [ref=e28]: "Rails.root: /root/repos/ai-projects/twitter-project"
+    - generic [ref=e29]:
+      - link "Application Trace" [ref=e30] [cursor=pointer]:
+        - /url: "#"
+      - text: "|"
+      - link "Framework Trace" [ref=e31] [cursor=pointer]:
+        - /url: "#"
+      - text: "|"
+      - link "Full Trace" [ref=e32] [cursor=pointer]:
+        - /url: "#"
+      - code [ref=e34]:
+        - link "/root/repos/ai-projects/twitter-project/app/models/tweet.rb:21:in 'Tweet#parse_content'" [ref=e36] [cursor=pointer]:
+          - /url: "#"
+        - link "/root/repos/ai-projects/twitter-project/app/controllers/tweets_controller.rb:30:in 'TweetsController#create'" [ref=e38] [cursor=pointer]:
+          - /url: "#"
+    - heading "Request" [level=2] [ref=e39]
+    - paragraph [ref=e40]: "Parameters:"
+    - generic [ref=e41]: "{\"authenticity_token\" => \"[FILTERED]\", \"tweet\" => {\"content\" => \"My tweet #tag53592\"}, \"commit\" => \"CHIRP\"}"
+    - link "Toggle session dump" [ref=e44] [cursor=pointer]:
+      - /url: "#"
+    - link "Toggle env dump" [ref=e47] [cursor=pointer]:
+      - /url: "#"
+    - heading "Response" [level=2] [ref=e48]
+    - paragraph [ref=e49]: "Headers:"
+    - generic [ref=e50]: None
+  - generic [ref=e51]:
+    - generic [ref=e53]:
+      - generic "close" [ref=e55] [cursor=pointer]: x
+      - generic [ref=e57]: ">>"
+    - textbox [ref=e59]
+```

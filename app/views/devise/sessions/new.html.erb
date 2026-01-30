@@ -1,0 +1,56 @@
+<%# ChirpFlow 2.0 Login Page %>
+<% content_for :title, "Log In - ChirpFlow" %>
+
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #FFE5D9, #FFC2A4);">
+  <div class="card bounce-in" style="max-width: 480px; width: 100%;">
+    <%# Logo %>
+    <div style="text-align: center; margin-bottom: 32px;">
+      <div class="sidebar-logo" style="margin: 0 auto 16px; width: 80px; height: 80px;">
+        🐦
+      </div>
+      <h1 style="font-family: var(--font-display); font-size: 36px; margin-bottom: 8px; color: var(--text-primary);">
+        Welcome Back
+      </h1>
+      <p style="color: var(--text-secondary); font-size: 16px;">
+        Continue chirping with your flock
+      </p>
+    </div>
+
+    <%# Error Messages %>
+    <% if flash[:alert] %>
+      <div class="card" style="background-color: var(--coral); color: white; margin-bottom: 24px; padding: 16px;">
+        <p style="margin: 0; font-weight: 600;"><%= flash[:alert] %></p>
+      </div>
+    <% end %>
+
+    <%# Login Form %>
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+      <div style="margin-bottom: 20px;">
+        <%= f.label :email, "Email Address", class: "form-label" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "your@email.com", class: "form-input" %>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <%= f.label :password, "Password", class: "form-label" %>
+        <%= f.password_field :password, autocomplete: "current-password", placeholder: "Enter your password", class: "form-input" %>
+      </div>
+
+      <% if devise_mapping.rememberable? %>
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 24px;">
+          <%= f.check_box :remember_me, style: "width: 18px; height: 18px; cursor: pointer; accent-color: var(--coral);" %>
+          <%= f.label :remember_me, "Remember me", style: "margin: 0; font-weight: 500; font-size: 14px; cursor: pointer;" %>
+        </div>
+      <% end %>
+
+      <%= f.submit "LOG IN", class: "btn btn-primary", style: "width: 100%;" %>
+    <% end %>
+
+    <%# Footer %>
+    <div style="text-align: center; margin-top: 32px; padding-top: 24px; border-top: 3px solid var(--border-color);">
+      <p style="color: var(--text-secondary); margin-bottom: 12px;">
+        New to ChirpFlow?
+      </p>
+      <%= link_to "CREATE AN ACCOUNT", new_registration_path(resource_name), class: "btn btn-secondary", style: "width: 100%;" %>
+    </div>
+  </div>
+</div>
